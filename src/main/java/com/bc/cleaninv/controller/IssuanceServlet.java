@@ -1,60 +1,92 @@
 package com.bc.cleaninv.controller;
 
+import com.bc.cleaninv.dao.CleanerDAO;
+import com.bc.cleaninv.dao.MaterialDAO;
+import com.bc.cleaninv.model.User;
+import com.bc.cleaninv.service.IssuanceService;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 /**
- * Owner: Member 4 (Cleaners & Stock Issuance Developer)
+ * Owner: Tshifhiwa Muade (Cleaners & Stock Issuance Developer)
  *
- * This is the most important business-logic module in the whole system —
- * see Phase 4 of the SDLC document.
- *
- * TODO:
- *   1. Create model/Issuance.java
- *   2. Create dao/IssuanceDAO.java (insert issuance row, list history with joins)
- *   3. Create service/IssuanceService.java — THIS is where the transaction lives:
- *
- *        Connection conn = DBConnection.getConnection();
- *        try {
- *            conn.setAutoCommit(false);
- *            Material material = materialDAO.findById(materialId); // check stock
- *            if (material.getQuantity() < requestedQty) {
- *                throw new IllegalStateException("Not enough stock available.");
- *            }
- *            issuanceDAO.insert(issuance, conn);           // pass the same conn
- *            materialDAO.deductStock(materialId, requestedQty, conn); // same conn
- *            conn.commit();
- *        } catch (Exception e) {
- *            conn.rollback();
- *            throw e;
- *        } finally {
- *            conn.setAutoCommit(true);
- *            conn.close();
- *        }
- *
- *      Note: MaterialDAO currently opens its own connection per call — for
- *      this to work you'll need overloaded DAO methods that accept an
- *      existing Connection, so both operations share one transaction.
- *
- *   4. Fill in doGet/doPost below
- *   5. Create views/issuances.jsp (history) and views/issuance-form.jsp (issue form)
+ * GET  /issuances              -> history list
+ * GET  /issuances?action=new   -> issue-stock form
+ * POST /issuances               -> perform the issuance (transactional)
  */
-@WebServlet({"/issuances"})
+@WebServlet("/issuances")
 public class IssuanceServlet extends HttpServlet {
+
+    private final IssuanceService issuanceService = new IssuanceService();
+    private final MaterialDAO materialDAO = new MaterialDAO();
+    private final CleanerDAO cleanerDAO = new CleanerDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setAttribute("error", "Stock Issuance module not yet implemented — see TODO in IssuanceServlet.java");
-        req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
+        try {
+            String action = req.getParameter("action");
+
+            if ("new".equals(action)) {
+                req.setAttribute("materials", materialDAO.findAll());
+                req.setAttribute("cleaners", cleanerDAO.findAll());
+                req.getRequestDispatcher("/WEB-INF/views/issuance-form.jsp").forward(req, resp);
+                return;
+            }
+
+            req.setAttribute("issuances", issuanceService.getHistory());
+            req.getRequestDispatcher("/WEB-INF/views/issuances.jsp").forward(req, resp);
+
+        } catch (SQLException e) {
+            req.setAttribute("error", "A database error occurred while loading stock issuance data.");
+            req.getRequestDispatcher("/WEB-INF/views/issuances.jsp").forward(req, resp);
+        }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        doGet(req, resp);
+
+        try {
+            int materialId = Integer.parseInt(req.getParameter("materialId"));
+            int cleanerId = Integer.parseInt(req.getParameter("cleanerId"));
+            int quantity = Integer.parseInt(req.getParameter("quantity"));
+
+            String validationError = issuanceService.validate(materialId, cleanerId, quantity);
+            if (validationError != null) {
+                req.setAttribute("error", validationError);
+                req.setAttribute("materials", materialDAO.findAll());
+                req.setAttribute("cleaners", cleanerDAO.findAll());
+                req.getRequestDispatcher("/WEB-INF/views/issuance-form.jsp").forward(req, resp);
+                return;
+            }
+
+            HttpSession session = req.getSession(false);
+            User user = (session != null) ? (User) session.getAttribute("user") : null;
+            Integer issuedByUserId = (user != null) ? user.getUserId() : null;
+
+            issuanceService.issueStock(materialId, cleanerId, quantity, issuedByUserId);
+
+            req.setAttribute("success", "Stock issued successfully.");
+            req.setAttribute("issuances", issuanceService.getHistory());
+            req.getRequestDispatcher("/WEB-INF/views/issuances.jsp").forward(req, resp);
+
+        } catch (NumberFormatException e) {
+            req.setAttribute("error", "Please provide valid numeric values.");
+            resp.sendRedirect(req.getContextPath() + "/issuances?action=new");
+        } catch (SQLException e) {
+            req.setAttribute("error", e.getMessage() != null ? e.getMessage() : "Could not issue stock.");
+            try {
+                req.setAttribute("materials", materialDAO.findAll());
+                req.setAttribute("cleaners", cleanerDAO.findAll());
+            } catch (SQLException ignored) {
+            }
+            req.getRequestDispatcher("/WEB-INF/views/issuance-form.jsp").forward(req, resp);
+        }
     }
 }

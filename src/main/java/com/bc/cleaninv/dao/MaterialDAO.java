@@ -126,6 +126,19 @@ public class MaterialDAO {
         }
     }
 
+      public void deductStock(int materialId, int quantity, Connection conn) throws SQLException {
+        String sql = "UPDATE materials SET quantity = quantity - ? WHERE material_id = ? AND quantity >= ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setInt(2, materialId);
+            ps.setInt(3, quantity);
+            int rowsUpdated = ps.executeUpdate();
+            if (rowsUpdated == 0) {
+                throw new SQLException("Stock deduction failed — insufficient stock or material not found.");
+            }
+        }
+    }
+
     /** Count used by the Dashboard. */
     public int countAll() throws SQLException {
         String sql = "SELECT COUNT(*) FROM materials";

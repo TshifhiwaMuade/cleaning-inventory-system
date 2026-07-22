@@ -1,17 +1,35 @@
-﻿<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<%-- On a forward, request.requestURI becomes the target JSP path, so the
+     original route is read from the forward attribute when it is present.
+     That keeps the nav highlighted on form pages too (e.g. /materials?action=new). --%>
+<c:set var="uri" value="${empty requestScope['jakarta.servlet.forward.request_uri']
+                          ? pageContext.request.requestURI
+                          : requestScope['jakarta.servlet.forward.request_uri']}" />
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 
 <header class="app-header">
-    <div class="app-brand">
-        Cleaning Inventory System
+    <div class="app-header-bar">
+        <a class="app-brand" href="${ctx}/dashboard">Cleaning Inventory System</a>
+
+        <c:if test="${not empty sessionScope.user}">
+            <div class="app-user">
+                <span class="username"><c:out value="${sessionScope.user.username}" /></span>
+                <span class="role-chip"><c:out value="${sessionScope.user.role}" /></span>
+            </div>
+        </c:if>
     </div>
 
     <nav class="app-nav">
-        <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
-        <a href="${pageContext.request.contextPath}/materials">Materials</a>
-        <a href="${pageContext.request.contextPath}/suppliers">Suppliers</a>
-        <a href="${pageContext.request.contextPath}/cleaners">Cleaners</a>
-        <a href="${pageContext.request.contextPath}/issuances">Stock Issuance</a>
-        <a href="${pageContext.request.contextPath}/reports">Reports</a>
-        <a href="${pageContext.request.contextPath}/logout">Logout</a>
+        <div class="app-nav-inner">
+            <a href="${ctx}/dashboard"  class="${uri.contains('/dashboard') ? 'active' : ''}">Dashboard</a>
+            <a href="${ctx}/materials"  class="${uri.contains('/materials') ? 'active' : ''}">Materials</a>
+            <a href="${ctx}/suppliers"  class="${uri.contains('/suppliers') ? 'active' : ''}">Suppliers</a>
+            <a href="${ctx}/cleaners"   class="${uri.contains('/cleaners')  ? 'active' : ''}">Cleaners</a>
+            <a href="${ctx}/issuances"  class="${uri.contains('/issuances') ? 'active' : ''}">Stock Issuance</a>
+            <a href="${ctx}/reports"    class="${uri.contains('/reports')   ? 'active' : ''}">Reports</a>
+            <a href="${ctx}/logout"     class="nav-end">Logout</a>
+        </div>
     </nav>
 </header>

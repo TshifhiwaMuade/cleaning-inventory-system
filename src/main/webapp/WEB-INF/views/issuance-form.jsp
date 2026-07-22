@@ -4,6 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Issue Stock - Cleaning Inventory System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
@@ -46,7 +47,7 @@
             </div>
 
             <button type="submit" class="btn">Issue Stock</button>
-            <a href="${pageContext.request.contextPath}/issuances" class="btn" style="background:#888;">Cancel</a>
+            <a href="${pageContext.request.contextPath}/issuances" class="btn secondary">Cancel</a>
         </form>
     </div>
 </main>

@@ -5,6 +5,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cleaners - Cleaning Inventory System</title>
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/css/style.css">
@@ -34,11 +35,12 @@
         <button type="submit" class="btn">Search</button>
 
         <a href="${pageContext.request.contextPath}/cleaners?action=new"
-           class="btn">
+           class="btn spacer">
             + Add Cleaner
         </a>
     </form>
 
+    <div class="table-wrap">
     <table class="data-table">
         <thead>
         <tr>
@@ -58,31 +60,29 @@
                 <td><c:out value="${cleaner.department}" /></td>
                 <td><c:out value="${cleaner.phone}" /></td>
                 <td>
-                    <a href="${pageContext.request.contextPath}/cleaners?action=edit&id=${cleaner.cleanerId}">
-                        Edit
-                    </a>
+                    <span class="row-actions">
+                        <a href="${pageContext.request.contextPath}/cleaners?action=edit&id=${cleaner.cleanerId}">
+                            Edit
+                        </a>
 
-                    &nbsp;|&nbsp;
-
-                    <a href="${pageContext.request.contextPath}/cleaners/delete?id=${cleaner.cleanerId}"
-                       onclick="return confirm('Delete this cleaner?');"
-                       style="color:#a4262c;">
-                        Delete
-                    </a>
+                        <a href="${pageContext.request.contextPath}/cleaners/delete?id=${cleaner.cleanerId}"
+                           onclick="return confirm('Delete this cleaner?');"
+                           class="link-danger">
+                            Delete
+                        </a>
+                    </span>
                 </td>
             </tr>
         </c:forEach>
 
         <c:if test="${empty cleaners}">
-            <tr>
-                <td colspan="5"
-                    style="text-align:center;color:#888;">
-                    No cleaners found.
-                </td>
+            <tr class="empty-row">
+                <td colspan="5">No cleaners found.</td>
             </tr>
         </c:if>
         </tbody>
     </table>
+    </div>
 </main>
 
 </body>

@@ -4,12 +4,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Register - Cleaning Inventory System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 <div class="auth-wrapper">
-    <h2>Register</h2>
+    <h2>Create your account</h2>
+    <p class="auth-sub">Cleaning Inventory System</p>
 
     <c:if test="${not empty error}">
         <div class="alert error">${error}</div>
@@ -38,7 +40,7 @@
         <button type="submit" class="btn">Create Account</button>
     </form>
 
-    <p style="margin-top:14px;font-size:0.88rem;">
+    <p class="auth-alt">
         Already have an account? <a href="${pageContext.request.contextPath}/login">Login here</a>
     </p>
 </div>

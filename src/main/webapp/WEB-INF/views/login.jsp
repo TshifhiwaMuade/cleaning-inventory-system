@@ -4,12 +4,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login - Cleaning Inventory System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
 <div class="auth-wrapper">
-    <h2>Login</h2>
+    <h2>Cleaning Inventory System</h2>
+    <p class="auth-sub">Sign in to continue</p>
 
     <c:if test="${not empty error}">
         <div class="alert error">${error}</div>
@@ -24,10 +26,10 @@
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required>
         </div>
-        <button type="submit" class="btn">Login</button>
+        <button type="submit" class="btn">Sign in</button>
     </form>
 
-    <p style="margin-top:14px;font-size:0.88rem;">
+    <p class="auth-alt">
         No account? <a href="${pageContext.request.contextPath}/register">Register here</a>
     </p>
 </div>

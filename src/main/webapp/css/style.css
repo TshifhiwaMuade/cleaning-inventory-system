@@ -1,194 +1,534 @@
 /* Owner: Member 5 (Reports & UI/UX Developer)
-   Shared styling for the whole app — every JSP should link this one file. */
+   Shared styling for the whole app — every JSP links this one file.
 
+   Structure:
+     1. Design tokens      5. Cards & stat tiles
+     2. Base & layout      6. Tables
+     3. App shell (header) 7. Forms & buttons
+     4. Typography         8. Alerts, badges, auth, utilities            */
+
+/* ------------------------------------------------------------------ */
+/* 1. Design tokens                                                    */
+/* ------------------------------------------------------------------ */
 :root {
-    --navy: #1f3864;
-    --blue: #2e5496;
-    --accent: #c55a11;
-    --grey-light: #f2f2f2;
-    --grey-border: #d9d9d9;
-    --green: #375623;
-    --green-light: #e2efda;
-    --red: #a4262c;
-    --red-light: #fbeaea;
+    color-scheme: light;
+
+    /* Brand ramp — keeps the institutional navy, cleaned up */
+    --brand-900: #14213d;
+    --brand-800: #1b2d52;
+    --brand-700: #24406e;
+    --brand-600: #2f5597;
+    --brand-500: #3b6fc4;
+    --brand-100: #e8effa;
+    --brand-050: #f4f8fd;
+
+    /* Neutral ink + surface ramp */
+    --ink-900: #101828;
+    --ink-700: #344054;
+    --ink-500: #667085;
+    --ink-400: #98a2b3;
+    --surface:      #ffffff;
+    --surface-sunk: #f6f8fb;
+    --surface-page: #f2f5f9;
+    --border:       #e4e8ef;
+    --border-strong:#d3dae5;
+
+    /* Status — reserved for state only, never decoration.
+       Always paired with a text label, never colour alone. */
+    --ok-fg:   #17663c;
+    --ok-bg:   #e7f6ed;
+    --ok-br:   #a7dcbe;
+    --warn-fg: #8a4b06;
+    --warn-bg: #fdf2e3;
+    --warn-br: #f0c48a;
+    --danger-fg: #96232b;
+    --danger-bg: #fdecec;
+    --danger-br: #f2b5b5;
+
+    /* Radius / elevation / motion */
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+    --shadow-md: 0 1px 3px rgba(16, 24, 40, .08), 0 1px 2px rgba(16, 24, 40, .04);
+    --shadow-lg: 0 8px 24px rgba(16, 24, 40, .10), 0 2px 6px rgba(16, 24, 40, .05);
+    --ease: 150ms cubic-bezier(.4, 0, .2, 1);
 }
 
-* { box-sizing: border-box; }
+/* ------------------------------------------------------------------ */
+/* 2. Base & layout                                                    */
+/* ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-    font-family: "Segoe UI", Arial, sans-serif;
     margin: 0;
-    background: #fafafa;
-    color: #222;
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system,
+                 BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--ink-900);
+    background: var(--surface-page);
+    -webkit-font-smoothing: antialiased;
 }
 
+main.app-content {
+    max-width: 1180px;
+    margin: 28px auto;
+    padding: 0 24px 56px;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. App shell — header + nav                                         */
+/* ------------------------------------------------------------------ */
 header.app-header {
-    background: var(--navy);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--brand-900);
     color: #fff;
-    padding: 14px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    box-shadow: var(--shadow-md);
 }
 
+.app-header-bar {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.app-brand,
 header.app-header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.02rem;
     font-weight: 600;
-    font-size: 1.1rem;
+    letter-spacing: -.01em;
+    color: #fff;
+    text-decoration: none;
+}
+
+/* Small mark so the brand reads as a product, not a heading */
+.app-brand::before,
+header.app-header .brand::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--brand-500), var(--brand-100));
+    flex: none;
+}
+
+.app-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .85rem;
+    color: #c9d5e8;
+}
+
+.app-user .role-chip {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
 }
 
 nav.app-nav {
-    background: var(--blue);
-    padding: 8px 24px;
+    background: var(--brand-800);
+    border-top: 1px solid rgba(255, 255, 255, .07);
+}
+
+.app-nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 24px;
     display: flex;
-    gap: 18px;
+    gap: 4px;
     flex-wrap: wrap;
 }
 
 nav.app-nav a {
-    color: #fff;
+    position: relative;
+    padding: 11px 13px;
+    color: #c2d0e6;
+    font-size: .89rem;
+    font-weight: 500;
     text-decoration: none;
-    font-size: 0.92rem;
-    padding: 4px 2px;
     border-bottom: 2px solid transparent;
+    transition: color var(--ease), background var(--ease);
 }
 
 nav.app-nav a:hover {
-    border-bottom: 2px solid var(--accent);
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
 }
 
-main.app-content {
-    max-width: 1100px;
-    margin: 24px auto;
-    padding: 0 20px 40px;
+nav.app-nav a.active {
+    color: #fff;
+    border-bottom-color: var(--brand-500);
 }
 
+nav.app-nav a.nav-end { margin-left: auto; }
+
+/* ------------------------------------------------------------------ */
+/* 4. Typography                                                       */
+/* ------------------------------------------------------------------ */
 h1, h2, h3 {
-    color: var(--navy);
+    color: var(--ink-900);
+    letter-spacing: -.018em;
+    line-height: 1.25;
 }
 
+h1 { font-size: 1.6rem;  font-weight: 650; margin: 0 0 20px; }
+h2 { font-size: 1.12rem; font-weight: 600; margin: 0 0 14px; }
+h3 { font-size: 1rem;    font-weight: 600; }
+
+a { color: var(--brand-600); }
+a:hover { color: var(--brand-700); }
+
+.page-subtitle {
+    margin: -14px 0 22px;
+    color: var(--ink-500);
+    font-size: .93rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Cards & stat tiles                                               */
+/* ------------------------------------------------------------------ */
 .card {
-    background: #fff;
-    border: 1px solid var(--grey-border);
-    border-radius: 6px;
-    padding: 18px;
-    margin-bottom: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-sm);
 }
 
 .stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
 
+/* Stat tile: a headline number, not a chart. Number in ink, not accent —
+   the small top rule carries the identity. */
 .stat-card {
-    background: #fff;
-    border: 1px solid var(--grey-border);
-    border-left: 5px solid var(--blue);
-    border-radius: 6px;
-    padding: 16px;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow var(--ease), transform var(--ease);
 }
 
-.stat-card.low-stock { border-left-color: var(--accent); }
+.stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--brand-500);
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.stat-card.low-stock::before { background: var(--warn-fg); }
 
 .stat-card .stat-value {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--navy);
+    font-size: 2.1rem;
+    font-weight: 680;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    color: var(--ink-900);
+    font-variant-numeric: tabular-nums;
 }
 
 .stat-card .stat-label {
-    color: #666;
-    font-size: 0.85rem;
+    margin-top: 4px;
+    color: var(--ink-500);
+    font-size: .8rem;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: .05em;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Tables                                                           */
+/* ------------------------------------------------------------------ */
+.table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
 }
 
 table.data-table {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
+    background: var(--surface);
+    font-size: .92rem;
+}
+
+/* Rounded corners survive when the table isn't wrapped */
+table.data-table:not(.table-wrap table) {
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
 }
 
 table.data-table th {
-    background: var(--navy);
-    color: #fff;
+    position: sticky;
+    top: 0;
+    background: var(--surface-sunk);
+    color: var(--ink-700);
     text-align: left;
-    padding: 10px 12px;
-    font-size: 0.85rem;
+    padding: 11px 16px;
+    font-size: .76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-strong);
 }
 
 table.data-table td {
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--grey-border);
-    font-size: 0.92rem;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-700);
+    vertical-align: middle;
 }
 
-table.data-table tr:nth-child(even) { background: var(--grey-light); }
+table.data-table tbody tr:last-child td { border-bottom: none; }
 
-.badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: 0.78rem;
-    font-weight: 600;
+/* Zebra striping removed — a hover row reads better and is less noisy */
+table.data-table tbody tr { transition: background var(--ease); }
+table.data-table tbody tr:hover { background: var(--brand-050); }
+
+table.data-table td:first-child { color: var(--ink-900); font-weight: 500; }
+
+/* Numeric columns align on the decimal */
+table.data-table td.num,
+table.data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.empty-row td {
+    text-align: center;
+    color: var(--ink-400);
+    padding: 34px 16px;
+    font-size: .92rem;
 }
 
-.badge.low { background: var(--red-light); color: var(--red); }
-.badge.ok { background: var(--green-light); color: var(--green); }
-
+/* ------------------------------------------------------------------ */
+/* 7. Buttons & forms                                                  */
+/* ------------------------------------------------------------------ */
 .btn {
-    display: inline-block;
-    padding: 7px 16px;
-    border-radius: 4px;
-    border: none;
-    background: var(--blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: var(--brand-600);
     color: #fff;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 550;
+    line-height: 1.2;
     text-decoration: none;
-    font-size: 0.88rem;
+    white-space: nowrap;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background var(--ease), box-shadow var(--ease), border-color var(--ease);
 }
 
-.btn:hover { background: var(--navy); }
-.btn.danger { background: var(--red); }
+.btn:hover { background: var(--brand-700); color: #fff; }
+.btn:active { box-shadow: none; }
+
+.btn.secondary {
+    background: var(--surface);
+    color: var(--ink-700);
+    border-color: var(--border-strong);
+}
+.btn.secondary:hover { background: var(--surface-sunk); color: var(--ink-900); }
+
+.btn.danger { background: var(--danger-fg); }
 .btn.danger:hover { background: #7d1e23; }
 
-.form-group { margin-bottom: 14px; }
+.form-group { margin-bottom: 16px; }
+
 .form-group label {
     display: block;
-    margin-bottom: 4px;
-    font-weight: 600;
-    font-size: 0.9rem;
+    margin-bottom: 6px;
+    font-size: .87rem;
+    font-weight: 550;
+    color: var(--ink-700);
 }
-.form-group input, .form-group select, .form-group textarea {
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.search-bar input,
+.search-bar select {
     width: 100%;
-    padding: 8px 10px;
-    border: 1px solid var(--grey-border);
-    border-radius: 4px;
-    font-size: 0.92rem;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--ink-900);
+    font: inherit;
+    font-size: .92rem;
+    transition: border-color var(--ease), box-shadow var(--ease);
 }
 
-.alert {
-    padding: 10px 14px;
-    border-radius: 4px;
-    margin-bottom: 16px;
-    font-size: 0.9rem;
-}
-.alert.error { background: var(--red-light); color: var(--red); border: 1px solid var(--red); }
-.alert.success { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
-
-.auth-wrapper {
-    max-width: 380px;
-    margin: 60px auto;
-    background: #fff;
-    padding: 28px;
-    border-radius: 8px;
-    border: 1px solid var(--grey-border);
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.search-bar input:focus,
+.search-bar select:focus {
+    outline: none;
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 3px var(--brand-100);
 }
 
+.form-group textarea { resize: vertical; min-height: 76px; }
+
+/* Filter / search row — one row above the content */
 .search-bar {
     display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
 }
-.search-bar input { flex: 1; padding: 8px 10px; border: 1px solid var(--grey-border); border-radius: 4px; }
+
+.search-bar input[type="text"] { flex: 1 1 220px; width: auto; }
+.search-bar input[type="date"],
+.search-bar select { flex: 0 1 auto; width: auto; }
+.search-bar .spacer { margin-left: auto; }
+
+/* ------------------------------------------------------------------ */
+/* 8. Alerts, badges, auth, utilities                                  */
+/* ------------------------------------------------------------------ */
+.alert {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    border: 1px solid;
+    border-radius: var(--r-md);
+    margin-bottom: 18px;
+    font-size: .91rem;
+}
+
+.alert.error   { background: var(--danger-bg); color: var(--danger-fg); border-color: var(--danger-br); }
+.alert.success { background: var(--ok-bg);     color: var(--ok-fg);     border-color: var(--ok-br); }
+
+/* Status colours always ride with a text label, never colour alone */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+}
+
+.badge.ok   { background: var(--ok-bg);     color: var(--ok-fg);     border-color: var(--ok-br); }
+.badge.low  { background: var(--danger-bg); color: var(--danger-fg); border-color: var(--danger-br); }
+.badge.warn { background: var(--warn-bg);   color: var(--warn-fg);   border-color: var(--warn-br); }
+
+.link-danger { color: var(--danger-fg); font-weight: 500; }
+.link-danger:hover { color: #7d1e23; }
+
+.row-actions { display: inline-flex; gap: 12px; white-space: nowrap; }
+.row-actions a { font-size: .88rem; font-weight: 500; text-decoration: none; }
+.row-actions a:hover { text-decoration: underline; }
+
+/* Auth screens — centred card, no app chrome */
+.auth-wrapper {
+    max-width: 400px;
+    margin: 9vh auto;
+    background: var(--surface);
+    padding: 34px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.auth-wrapper h2 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+    text-align: center;
+}
+
+.auth-wrapper .auth-sub {
+    margin: 0 0 24px;
+    color: var(--ink-500);
+    font-size: .9rem;
+    text-align: center;
+}
+
+.auth-wrapper .btn { width: 100%; margin-top: 4px; }
+
+.auth-wrapper .auth-alt {
+    margin: 20px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: .89rem;
+    color: var(--ink-500);
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.muted { color: var(--ink-500); }
+
+@media (max-width: 640px) {
+    main.app-content { padding: 0 16px 40px; margin-top: 18px; }
+    .app-header-bar, .app-nav-inner { padding-inline: 16px; }
+    h1 { font-size: 1.35rem; }
+    .stat-card .stat-value { font-size: 1.8rem; }
+    .app-user .username { display: none; }
+}

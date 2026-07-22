@@ -1,126 +1,100 @@
 package com.bc.cleaninv.controller;
 
-import com.bc.cleaninv.service.CleanerService;
-import com.bc.cleaninv.service.IssuanceService;
-import com.bc.cleaninv.service.MaterialService;
-import com.bc.cleaninv.util.ValidationUtil;
+import com.bc.cleaninv.model.Material;
+import com.bc.cleaninv.model.Issuance;
+import com.bc.cleaninv.service.ReportService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.*;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Owner: Member 5 (Reports & UI/UX Developer)
  *
- * The 4 required reports, each a case in doGet:
- *   ?type=inventory        -> full stock list
- *   ?type=low-stock        -> items at or below reorder level
- *   ?type=issuance-history -> issuances, optionally filtered by cleaner/
- *                             material/date range
- *   ?type=material-usage   -> total quantity issued per material
+ * TODO: build the 4 required reports, each as its own case in doGet
+ * (or split into 4 servlets if you prefer — either is fine):
+ *   ?type=inventory        -> full stock list (reuse MaterialDAO.findAll())
+ *   ?type=low-stock        -> reuse MaterialDAO.findLowStock()
+ *   ?type=issuance-history -> needs IssuanceDAO.findAll() with joins to
+ *                              material name + cleaner name (once M4 builds it)
+ *   ?type=material-usage   -> aggregate SUM(quantity_issued) GROUP BY material
+ *                              from the issuances table
  *
- * With no ?type it renders the report index.
+ * Route convention:
+ *   GET /reports?type=inventory
  */
 @WebServlet("/reports")
 public class ReportServlet extends HttpServlet {
 
-    private final IssuanceService issuanceService = new IssuanceService();
-    private final MaterialService materialService = new MaterialService();
-    private final CleanerService cleanerService = new CleanerService();
+    private final ReportService reportService = new ReportService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         String type = req.getParameter("type");
-
+        
         try {
-            if (ValidationUtil.isBlank(type)) {
-                req.setAttribute("reportType", "index");
-                forward(req, resp);
+            // If no type specified, show report dashboard
+            if (type == null || type.isEmpty()) {
+                req.setAttribute("totalMaterials", reportService.getTotalMaterials());
+                req.setAttribute("totalIssuances", reportService.getTotalIssuances());
+                req.setAttribute("generatedAt", reportService.getGeneratedTimestamp());
+                req.getRequestDispatcher("/WEB-INF/views/reports/dashboard.jsp").forward(req, resp);
                 return;
             }
 
+            // Handle specific report types
             switch (type) {
-                case "inventory" -> {
-                    req.setAttribute("reportTitle", "Full Inventory Report");
-                    req.setAttribute("materials", materialService.getAll());
-                }
-                case "low-stock" -> {
+                case "inventory":
+                    List<Material> inventory = reportService.getInventoryReport();
+                    req.setAttribute("reportTitle", "Inventory Report");
+                    req.setAttribute("data", inventory);
+                    req.setAttribute("columns", new String[]{"Name", "Supplier", "Unit", "Quantity", "Reorder Level", "Status"});
+                    req.setAttribute("generatedAt", reportService.getGeneratedTimestamp());
+                    req.getRequestDispatcher("/WEB-INF/views/reports/inventory.jsp").forward(req, resp);
+                    break;
+
+                case "low-stock":
+                    List<Material> lowStock = reportService.getLowStockReport();
                     req.setAttribute("reportTitle", "Low Stock Report");
-                    req.setAttribute("materials", materialService.getLowStock());
-                }
-                case "issuance-history" -> {
-                    req.setAttribute("reportTitle", "Stock Issuance History");
-                    loadIssuanceHistory(req);
-                }
-                case "material-usage" -> {
-                    req.setAttribute("reportTitle", "Material Usage Summary");
-                    req.setAttribute("usage", issuanceService.getMaterialUsageSummary());
-                }
-                default -> {
-                    req.setAttribute("reportType", "index");
+                    req.setAttribute("data", lowStock);
+                    req.setAttribute("columns", new String[]{"Name", "Supplier", "Unit", "Current Stock", "Reorder Level", "Shortage"});
+                    req.setAttribute("generatedAt", reportService.getGeneratedTimestamp());
+                    req.getRequestDispatcher("/WEB-INF/views/reports/low-stock.jsp").forward(req, resp);
+                    break;
+
+                case "issuance-history":
+                    List<Issuance> issuances = reportService.getIssuanceHistoryReport();
+                    req.setAttribute("reportTitle", "Issuance History Report");
+                    req.setAttribute("data", issuances);
+                    req.setAttribute("columns", new String[]{"Date", "Material", "Quantity", "Cleaner", "Issued By"});
+                    req.setAttribute("generatedAt", reportService.getGeneratedTimestamp());
+                    req.getRequestDispatcher("/WEB-INF/views/reports/issuance-history.jsp").forward(req, resp);
+                    break;
+
+                case "material-usage":
+                    List<Object[]> usage = reportService.getMaterialUsageReport();
+                    req.setAttribute("reportTitle", "Material Usage Report");
+                    req.setAttribute("data", usage);
+                    req.setAttribute("columns", new String[]{"Material", "Unit", "Total Issued", "Times Issued", "Current Stock"});
+                    req.setAttribute("generatedAt", reportService.getGeneratedTimestamp());
+                    req.getRequestDispatcher("/WEB-INF/views/reports/material-usage.jsp").forward(req, resp);
+                    break;
+
+                default:
                     req.setAttribute("error", "Unknown report type: " + type);
-                    forward(req, resp);
-                    return;
-                }
+                    req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
+                    break;
             }
 
-            req.setAttribute("reportType", type);
-            forward(req, resp);
-
         } catch (SQLException e) {
-            req.setAttribute("reportType", "index");
-            req.setAttribute("error", "A database error occurred while building the report.");
-            forward(req, resp);
+            req.setAttribute("error", "Database error: " + e.getMessage());
+            req.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(req, resp);
         }
-    }
-
-    /**
-     * Issuance history supports optional filters. Blank values mean
-     * "don't filter on this field", so they are passed through as null.
-     */
-    private void loadIssuanceHistory(HttpServletRequest req) throws SQLException {
-        Integer cleanerId  = parseOptionalInt(req.getParameter("cleanerId"));
-        Integer materialId = parseOptionalInt(req.getParameter("materialId"));
-        String fromDate    = req.getParameter("fromDate");
-        String toDate      = req.getParameter("toDate");
-
-        boolean filtered = cleanerId != null || materialId != null
-                || !ValidationUtil.isBlank(fromDate)
-                || !ValidationUtil.isBlank(toDate);
-
-        req.setAttribute("issuances", filtered
-                ? issuanceService.filterHistory(cleanerId, materialId, fromDate, toDate)
-                : issuanceService.getHistory());
-
-        // dropdown data for the filter form
-        req.setAttribute("materials", materialService.getAll());
-        req.setAttribute("cleaners", cleanerService.getAllCleaners());
-        req.setAttribute("selectedCleanerId", cleanerId);
-        req.setAttribute("selectedMaterialId", materialId);
-        req.setAttribute("fromDate", fromDate);
-        req.setAttribute("toDate", toDate);
-    }
-
-    private Integer parseOptionalInt(String value) {
-        if (ValidationUtil.isBlank(value)) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(value.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
-    private void forward(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/reports.jsp").forward(req, resp);
     }
 }

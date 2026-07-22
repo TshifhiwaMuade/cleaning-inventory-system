@@ -96,7 +96,7 @@
                             <span class="badge low">Low Stock</span>
                         </c:when>
                         <c:otherwise>
-                            <span class="badge">In Stock</span>
+                            <span class="badge ok">In Stock</span>
                         </c:otherwise>
                     </c:choose>
                 </td>

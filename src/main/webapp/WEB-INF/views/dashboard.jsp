@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,19 +28,52 @@
             <div class="stat-label">Low Stock Items</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">${totalCleaners != null ? totalCleaners : '—'}</div>
-            <div class="stat-label">Total Cleaners</div>
+            <div class="stat-value">${totalSuppliers}</div>
+            <div class="stat-label">Total Suppliers</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">${recentIssuances != null ? recentIssuances.size() : '—'}</div>
-            <div class="stat-label">Recent Issuances</div>
+            <div class="stat-value">${totalCleaners}</div>
+            <div class="stat-label">Total Cleaners</div>
         </div>
     </div>
 
     <div class="card">
-        <p style="color:#666;font-size:0.9rem;">
-            Cleaners and Issuance stats will populate once CleanerDAO and IssuanceDAO
-            are wired into DashboardServlet (see the TODOs in that file).
+        <h2 style="margin-top:0;">Recent Issuances</h2>
+
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>Date Issued</th>
+                <th>Material</th>
+                <th>Cleaner</th>
+                <th>Quantity</th>
+                <th>Issued By</th>
+            </tr>
+            </thead>
+            <tbody>
+            <c:forEach var="i" items="${recentIssuances}">
+                <tr>
+                    <td><fmt:formatDate value="${i.issuedAt}" pattern="yyyy-MM-dd HH:mm" /></td>
+                    <td><c:out value="${i.materialName}" /></td>
+                    <td><c:out value="${i.cleanerName}" /></td>
+                    <td>${i.quantityIssued}</td>
+                    <td><c:out value="${i.issuedByUsername}" /></td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty recentIssuances}">
+                <tr>
+                    <td colspan="5" style="text-align:center;color:#888;">
+                        No stock has been issued yet.
+                    </td>
+                </tr>
+            </c:if>
+            </tbody>
+        </table>
+
+        <p style="margin-bottom:0;">
+            <a href="${pageContext.request.contextPath}/issuances">View full issuance history</a>
+            &nbsp;|&nbsp;
+            <a href="${pageContext.request.contextPath}/reports">Reports</a>
         </p>
     </div>
 </main>

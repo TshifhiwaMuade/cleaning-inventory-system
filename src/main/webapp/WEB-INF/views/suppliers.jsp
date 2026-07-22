@@ -5,7 +5,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Suppliers - Cleaning Inventory System</title>
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/css/style.css">
@@ -35,12 +34,11 @@
         <button type="submit" class="btn">Search</button>
 
         <a href="${pageContext.request.contextPath}/suppliers?action=new"
-           class="btn spacer">
+           class="btn">
             + Add Supplier
         </a>
     </form>
 
-    <div class="table-wrap">
     <table class="data-table">
         <thead>
         <tr>
@@ -62,29 +60,31 @@
                 <td><c:out value="${supplier.email}" /></td>
                 <td><c:out value="${supplier.address}" /></td>
                 <td>
-                    <span class="row-actions">
-                        <a href="${pageContext.request.contextPath}/suppliers?action=edit&id=${supplier.supplierId}">
-                            Edit
-                        </a>
+                    <a href="${pageContext.request.contextPath}/suppliers?action=edit&id=${supplier.supplierId}">
+                        Edit
+                    </a>
 
-                        <a href="${pageContext.request.contextPath}/suppliers/delete?id=${supplier.supplierId}"
-                           onclick="return confirm('Delete this supplier?');"
-                           class="link-danger">
-                            Delete
-                        </a>
-                    </span>
+                    &nbsp;|&nbsp;
+
+                    <a href="${pageContext.request.contextPath}/suppliers/delete?id=${supplier.supplierId}"
+                       onclick="return confirm('Delete this supplier?');"
+                       style="color:#a4262c;">
+                        Delete
+                    </a>
                 </td>
             </tr>
         </c:forEach>
 
         <c:if test="${empty suppliers}">
-            <tr class="empty-row">
-                <td colspan="6">No suppliers found.</td>
+            <tr>
+                <td colspan="6"
+                    style="text-align:center;color:#888;">
+                    No suppliers found.
+                </td>
             </tr>
         </c:if>
         </tbody>
     </table>
-    </div>
 </main>
 
 </body>

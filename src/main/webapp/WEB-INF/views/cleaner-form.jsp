@@ -4,7 +4,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${cleaner != null ? 'Edit' : 'Add'} Cleaner - Cleaning Inventory System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
@@ -69,7 +68,8 @@
             <button type="submit" class="btn">Save Cleaner</button>
 
             <a href="${pageContext.request.contextPath}/cleaners"
-               class="btn secondary">
+               class="btn"
+               style="background:#888;">
                 Cancel
             </a>
         </form>

@@ -5,7 +5,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Materials - Cleaning Inventory System</title>
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/css/style.css">
@@ -45,17 +44,17 @@
         </button>
 
         <a href="${pageContext.request.contextPath}/materials"
-           class="btn secondary">
+           class="btn"
+           style="background:#888;">
             Clear
         </a>
 
         <a href="${pageContext.request.contextPath}/materials?action=new"
-           class="btn spacer">
+           class="btn">
             + Add Material
         </a>
     </form>
 
-    <div class="table-wrap">
     <table class="data-table">
         <thead>
         <tr>
@@ -63,8 +62,8 @@
             <th>Description</th>
             <th>Supplier</th>
             <th>Unit</th>
-            <th class="num">Quantity</th>
-            <th class="num">Reorder Level</th>
+            <th>Quantity</th>
+            <th>Reorder Level</th>
             <th>Status</th>
             <th>Actions</th>
         </tr>
@@ -88,8 +87,8 @@
                 </td>
 
                 <td><c:out value="${m.unit}" /></td>
-                <td class="num"><c:out value="${m.quantity}" /></td>
-                <td class="num"><c:out value="${m.reorderLevel}" /></td>
+                <td><c:out value="${m.quantity}" /></td>
+                <td><c:out value="${m.reorderLevel}" /></td>
 
                 <td>
                     <c:choose>
@@ -97,35 +96,37 @@
                             <span class="badge low">Low Stock</span>
                         </c:when>
                         <c:otherwise>
-                            <span class="badge ok">In Stock</span>
+                            <span class="badge">In Stock</span>
                         </c:otherwise>
                     </c:choose>
                 </td>
 
                 <td>
-                    <span class="row-actions">
-                        <a href="${pageContext.request.contextPath}/materials?action=edit&id=${m.materialId}">
-                            Edit
-                        </a>
+                    <a href="${pageContext.request.contextPath}/materials?action=edit&id=${m.materialId}">
+                        Edit
+                    </a>
 
-                        <a href="${pageContext.request.contextPath}/materials/delete?id=${m.materialId}"
-                           onclick="return confirm('Delete this material?');"
-                           class="link-danger">
-                            Delete
-                        </a>
-                    </span>
+                    &nbsp;|&nbsp;
+
+                    <a href="${pageContext.request.contextPath}/materials/delete?id=${m.materialId}"
+                       onclick="return confirm('Delete this material?');"
+                       style="color:#a4262c;">
+                        Delete
+                    </a>
                 </td>
             </tr>
         </c:forEach>
 
         <c:if test="${empty materials}">
-            <tr class="empty-row">
-                <td colspan="8">No materials found.</td>
+            <tr>
+                <td colspan="8"
+                    style="text-align:center;color:#888;">
+                    No materials found.
+                </td>
             </tr>
         </c:if>
         </tbody>
     </table>
-    </div>
 </main>
 
 </body>

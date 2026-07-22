@@ -5,7 +5,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Stock Issuance - Cleaning Inventory System</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
@@ -14,7 +13,6 @@
 
 <main class="app-content">
     <h1>Stock Issuance</h1>
-    <p class="page-subtitle">Every stock-out event, most recent first.</p>
 
     <c:if test="${not empty error}">
         <div class="alert error">${error}</div>
@@ -27,13 +25,12 @@
         <a href="${pageContext.request.contextPath}/issuances?action=new" class="btn">+ Issue Stock</a>
     </div>
 
-    <div class="table-wrap">
     <table class="data-table">
         <thead>
         <tr>
             <th>Date</th>
             <th>Material</th>
-            <th class="num">Quantity</th>
+            <th>Quantity</th>
             <th>Cleaner</th>
             <th>Issued By</th>
         </tr>
@@ -43,17 +40,16 @@
             <tr>
                 <td><fmt:formatDate value="${i.issuedAt}" pattern="yyyy-MM-dd HH:mm"/></td>
                 <td>${i.materialName}</td>
-                <td class="num">${i.quantityIssued}</td>
+                <td>${i.quantityIssued}</td>
                 <td>${i.cleanerName}</td>
                 <td>${i.issuedByUsername != null ? i.issuedByUsername : '—'}</td>
             </tr>
         </c:forEach>
         <c:if test="${empty issuances}">
-            <tr class="empty-row"><td colspan="5">No issuance history yet.</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:#888;">No issuance history yet.</td></tr>
         </c:if>
         </tbody>
     </table>
-    </div>
 </main>
 </body>
 </html>

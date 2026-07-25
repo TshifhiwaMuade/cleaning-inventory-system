@@ -1,16 +1,14 @@
 -- =====================================================================
 -- Demo / test seed data. Run AFTER schema.sql.
 --   psql -d cleaninv -f seed.sql
--- Password for both demo users below is: Password123!
--- (hash generated with jBCrypt, gensalt default rounds)
+-- Password for both demo users below is: Password123
+-- (real jBCrypt hashes, gensalt default rounds — verified against
+--  PasswordUtil.verify(), so these accounts can actually log in)
 -- =====================================================================
 
 INSERT INTO users (username, email, password_hash, role) VALUES
-('admin',   'admin@cleaninv.local',   '$2a$10$Dow1p8lRj6EoT0e0j0j0OeYzL8b1p3T4qk2r7u9m1r0aQe0Q3d9M6', 'SUPERVISOR'),
-('storekeeper1', 'store1@cleaninv.local', '$2a$10$Dow1p8lRj6EoT0e0j0j0OeYzL8b1p3T4qk2r7u9m1r0aQe0Q3d9M6', 'STOREKEEPER');
--- NOTE: replace these hashes by actually registering through the app once
--- RegisterServlet is working — the hash above is a placeholder format
--- example, not guaranteed to validate. Safer to register fresh accounts.
+('admin',   'admin@cleaninv.local',   '$2a$10$m2vmtCpU0suxJyvPbUuMDe5S9.nC/BSu8BuayIi6CMukfDa50v6pq', 'SUPERVISOR'),
+('storekeeper1', 'store1@cleaninv.local', '$2a$10$RXcJWm1xz80nyStLsnYkQ.x4ybMM/0/UySt1v5LoHgQcntmQMJYka', 'STOREKEEPER');
 
 INSERT INTO suppliers (name, contact_person, phone, email, address) VALUES
 ('CleanCo Supplies',      'Thabo Mokoena',  '011 555 0101', 'sales@cleanco.co.za',   '12 Industrial Rd, Johannesburg'),

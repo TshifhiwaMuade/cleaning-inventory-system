@@ -1,37 +1,42 @@
 # University Cleaning Inventory & Issuance System — Track A
 
-Java web application (JSP + Servlets + JDBC + PostgreSQL) for the
-Programming 37(8)1 group project. See the Team Delivery Plan and SDLC
-documents for architecture, roles, and phase breakdown — this README is
-just "how do I get this running on my machine."
+Java web application (JSP + Servlets + JDBC + PostgreSQL) built for the
+Programming 37(8)1 group project. It's a role-based inventory and
+stock-issuance management system for a university cleaning department:
+storekeepers and supervisors log in, manage suppliers and material
+stock, maintain a roster of cleaners, record stock issued to cleaners,
+and generate reports on inventory, low stock, issuance history, and
+material usage. See the Team Delivery Plan and SDLC documents for the
+original phase breakdown — this README covers what the system does and
+how to get it running on your machine.
 
-## What's already built (working scaffold)
+## Team
 
-- Maven project (`pom.xml`) with all required dependencies
-- Database schema + seed data (`sql/schema.sql`, `sql/seed.sql`)
-- `DBConnection` (HikariCP pool), `PasswordUtil` (BCrypt), `ValidationUtil`
-- Full authentication: register, login, logout, `AuthFilter`, `RoleFilter`
-- Full **Materials** module (Model → DAO → Service → Servlet → JSP) —
-  this is the reference pattern to copy for every other module
-- Dashboard (partially wired — Materials stats live, Cleaners/Issuance
-  stats are TODO until those modules exist)
-- Shared CSS, header/nav fragment, error page
-- Stub servlets for Suppliers, Cleaners, Issuance, Reports with TODO
-  comments explaining exactly what to build and the pattern to follow
+| Member | Role |
+|---|---|
+| Shivaan Boodhoo | Team Lead |
+| Oratile Nare | Authentication & Access Control |
+| Edward Goosen | Materials & Stock Management |
+| Tshifhiwa Muade | Cleaners & Stock Issuance |
+| Bokang Phalane | Reporting & User Interface / User Experience |
 
-## What each member still needs to build
+## Features
 
-| Owner | Module | Follow the pattern in |
-|---|---|---|
-| M3 | Suppliers | `MaterialServlet.java`, `MaterialDAO.java`, `MaterialService.java`, `Material.java` |
-| M4 | Cleaners | same files as above |
-| M4 | Stock Issuance (transactional) | see detailed TODO comment in `IssuanceServlet.java` |
-| M5 | 4 Reports | see TODO comment in `ReportServlet.java` |
-| M1 | Wire Cleaners/Issuance stats into Dashboard | see TODOs in `DashboardServlet.java` |
+- **Authentication** — registration, login, logout, session-based
+  `AuthFilter` and `RoleFilter` enforcing `STOREKEEPER` / `SUPERVISOR`
+  roles, BCrypt password hashing via `PasswordUtil`
+- **Materials & Stock** — full CRUD for materials and suppliers, with
+  reorder-level tracking and low-stock detection
+- **Cleaners & Issuance** — CRUD for the cleaner roster and a
+  transactional issuance workflow that records stock issued from
+  inventory to a specific cleaner (with validation and issuance history)
+- **Reports & UI/UX** — a live dashboard (materials count, low-stock
+  count, suppliers, cleaners, recent issuances) plus four reports:
+  inventory, low stock, issuance history, and material usage
+- Shared CSS, header/nav fragment, and error page across all modules
 
-Each stub servlet (`SupplierServlet`, `CleanerServlet`, `IssuanceServlet`,
-`ReportServlet`) has a comment block spelling out exactly which files to
-create and what routes to expose.
+Every module follows the same layered pattern: `Model → DAO → Service →
+Servlet → JSP`.
 
 ## Prerequisites
 
@@ -84,26 +89,27 @@ then log in.
 ## Day-to-day workflow
 
 1. `git pull` main before starting.
-2. Create a branch: `git checkout -b feature/suppliers-crud` (use your
-   module name).
-3. Build your module following the Materials pattern.
-4. Test it locally end-to-end.
-5. Push and open a Pull Request. M1 reviews and merges.
-6. Pull main again before your next session — interfaces may have
+2. Create a branch: `git checkout -b feature/your-change`.
+3. Test your change locally end-to-end.
+4. Push and open a Pull Request. Shivaan reviews and merges.
+5. Pull main again before your next session — interfaces may have
    changed (e.g. a new DAO method someone else added that you need).
 
 ## Project structure
 
 ```
 src/main/java/com/bc/cleaninv/
-  model/       POJOs (Material, User, ... add Supplier, Cleaner, Issuance)
+  model/       POJOs — User, Material, Supplier, Cleaner, Issuance, Reports
   dao/         JDBC data access, one class per entity
   service/     Business rules & validation, sits between Servlet and DAO
-  controller/  Servlets — one per module
+  controller/  Servlets — one per module (Login/Register/Logout, Material,
+               Supplier, Cleaner, Issuance, Report, Dashboard)
   filter/      AuthFilter, RoleFilter
   util/        DBConnection, PasswordUtil, ValidationUtil
 src/main/webapp/
   WEB-INF/views/   JSPs (not directly accessible by URL — must go through a servlet)
+    reports/       inventory, low-stock, issuance-history, material-usage, dashboard
+    fragments/     header.jspf
   css/             shared stylesheet
   index.jsp        redirects to /login or /dashboard
 sql/
@@ -125,7 +131,8 @@ sql/
   across multiple methods — grab it, use it, close it (the
   try-with-resources pattern in `MaterialDAO` handles this
   automatically). The one exception is the Issuance transaction, where
-  a single `Connection` is deliberately shared across two DAO calls —
-  see the TODO in `IssuanceServlet.java`.
+  a single `Connection` is deliberately shared across the material and
+  issuance DAO calls so the stock decrement and the issuance record are
+  committed together — see `IssuanceService`.
 - **Passwords**: never store or log plain-text passwords. Always go
   through `PasswordUtil.hash()` / `PasswordUtil.verify()`.
